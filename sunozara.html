@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SunoZara – Every Voice Deserves to Be Heard</title>
+<style>/* SunoZara – navy + purple theme. Colours live in variables so they are easy to change. */
+:root{--bg:#0b1030;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.14);--tx:#eef0ff;--mu:#b3b9e0;--p:#8b5cf6;--c:#22d3ee;--g:linear-gradient(135deg,#7c3aed,#22d3ee);--r:18px}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 15% 0,#2a1b6e,transparent 45%),var(--bg);color:var(--tx);line-height:1.6;min-height:100vh}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;letter-spacing:-.02em}
+h2{font-size:1.5rem;margin:1.6rem 0 .6rem}h3{font-size:1.1rem}
+p{color:var(--mu)}
+a{color:var(--c)}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:8px;z-index:99}
+
+/* Layout: fixed sidebar on desktop, slide-in menu on mobile */
+#side{position:fixed;inset:0 auto 0 0;width:260px;padding:20px 14px;background:rgba(9,12,40,.92);border-right:1px solid var(--bd);overflow:auto;z-index:20;transition:transform .3s}
+#side a.nav{display:flex;gap:10px;padding:9px 12px;border-radius:12px;color:var(--mu);text-decoration:none;font-size:.95rem}
+#side a.nav:hover{background:var(--card)}
+#side a.nav.on{background:var(--g);color:#fff;font-weight:600}
+.logo{font-size:1.4rem;display:block;margin:0 0 16px 8px}.logo span{color:var(--c)}
+main{margin-left:260px;padding:32px;max-width:1160px;outline:0}
+.top{display:none;position:fixed;inset:0 0 auto 0;height:56px;align-items:center;gap:12px;padding:0 14px;background:#0b1030;border-bottom:1px solid var(--bd);z-index:30}
+.top .logo{margin:0}.top button{background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+@media(max-width:900px){#side{transform:translateX(-100%);top:56px}#side.open{transform:none}main{margin:0;padding:76px 16px 32px}.top{display:flex}}
+
+/* Building blocks */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:20px;backdrop-filter:blur(8px)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--g);color:#fff;border:0;border-radius:999px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.s{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.btn.on{outline:2px solid var(--c)}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}
+.chip.on{background:var(--p);border-color:var(--p)}
+input,select{background:rgba(255,255,255,.08);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit;min-width:0}
+select option{color:#000}
+.search{display:flex;gap:8px;max-width:560px;margin:18px 0}.search input{flex:1}
+.stat b{display:block;font-size:2rem}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g)}
+mark{background:rgba(251,191,36,.3);color:#fde68a;border-radius:4px;padding:0 3px}
+.tag{font-size:.8rem;color:var(--c)}
+.note{border-left:4px solid var(--p);padding:8px 14px;background:rgba(139,92,246,.12);border-radius:8px;margin:12px 0;color:var(--tx)}
+.hero{padding:30px 0}.hero p{max-width:56ch;font-size:1.15rem;margin:14px 0}
+.sc{cursor:pointer;transition:transform .2s,border-color .2s}.sc:hover{transform:translateY(-4px);border-color:var(--c)}
+.big{font-size:2rem}
+.ur{direction:rtl;font-size:1.3rem;line-height:2.1;font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Segoe UI',serif}
+.ring{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-weight:700}
+.ring span{background:#10163e;width:90px;height:90px;border-radius:50%;display:grid;place-items:center}
+.badge{text-align:center}.badge.lock{opacity:.35;filter:grayscale(1)}.badge .big{font-size:2.6rem}
+details{border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+#exitFocus{display:none;position:fixed;top:12px;right:12px;z-index:40;background:#fff;color:#000;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+body.focus #side,body.focus .top{display:none}body.focus main{margin:0 auto;max-width:760px;padding-top:60px}body.focus #exitFocus{display:block}
+
+/* Signature: Listen & Learn player with animated waveform */
+.player{background:linear-gradient(160deg,#2b1478,#0d1240);text-align:center;padding:28px}
+.wave{display:flex;gap:4px;height:80px;align-items:center;justify-content:center;margin:18px 0}
+.wave i{width:5px;height:12px;border-radius:4px;background:var(--c);opacity:.7}
+.wave.on i{animation:w 1s ease-in-out infinite}
+.wave i:nth-child(3n){animation-delay:.2s;background:var(--p)}.wave i:nth-child(3n+1){animation-delay:.45s}
+@keyframes w{50%{height:70px}}
+.status{font-weight:600;color:var(--c);min-height:1.6em}
+.txt{text-align:left;max-height:220px;overflow:auto;margin-top:16px}
+
+/* Signature: Quiz Arena */
+.arena{background:radial-gradient(circle at 80% 10%,#4c1d95,transparent 50%),#080b24;border-radius:24px;padding:22px;border:1px solid var(--bd)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:14px;padding:12px;color:var(--tx);font:inherit;cursor:pointer;transition:transform .15s}
+.opt:hover:not(:disabled){transform:scale(1.02)}
+.opt b{width:42px;height:42px;flex:none;border-radius:10px;display:grid;place-items:center;color:#fff}
+.opt:nth-child(1) b{background:#10b981}.opt:nth-child(2) b{background:#0ea5e9}.opt:nth-child(3) b{background:#ec4899}.opt:nth-child(4) b{background:#f97316}
+.opt.good{border-color:#10b981;background:rgba(16,185,129,.2)}.opt.bad{border-color:#ef4444;background:rgba(239,68,68,.2)}
+
+/* Accessibility modes (classes are added to <html>) */
+.hc{--bg:#000;--card:#000;--bd:#fff;--tx:#fff;--mu:#fff;--c:#ffff00}.hc body{background:#000}.hc .player,.hc .arena{background:#000}.hc .ring span{background:#000}
+.dys body{font-family:Verdana,'Comic Sans MS',sans-serif;letter-spacing:.05em;word-spacing:.15em}
+.rm *{animation:none!important;transition:none!important}
+.easy main p,.easy .txt{line-height:2;max-width:62ch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{color-scheme:dark}.top{padding-top:env(safe-area-inset-top,0px);height:calc(56px + env(safe-area-inset-top,0px))}@media(max-width:900px){#side{top:calc(56px + env(safe-area-inset-top,0px))}main{padding-top:calc(76px + env(safe-area-inset-top,0px))}}body{padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<!-- Mobile top bar (hidden on desktop) -->
+<header class="top">
+  <button id="menuBtn" aria-label="Open menu" aria-expanded="false" onclick="toggleMenu()">☰</button>
+  <b class="logo">Suno<span>Zara</span></b>
+</header>
+<!-- Sidebar is generated from the PAGES list in script.js -->
+<nav id="side" aria-label="Main navigation"></nav>
+<main id="view" tabindex="-1"></main>
+<button id="exitFocus" onclick="focusMode(0)">Exit focus mode</button>
+<script>/* SunoZara – single-page app. Pages are functions that return HTML; the URL hash (#quiz) picks the page. */
+
+/* ---------- 1. DEMO KNOWLEDGE BASE (hand-written, NOT AI-generated) ----------
+   id, n=name, s=subject, e=simple English, d=detail, x=example, t=key terms, k=takeaway,
+   u=simple Urdu, ku=Urdu takeaway, q=quiz question, o=options (FIRST option is correct; shuffled at runtime), w=why */
+const T=[
+{id:'newton',n:"Newton's Laws of Motion",s:'Physics',e:"Things keep doing what they are doing unless a force changes it. A bigger force gives a bigger change in speed. Every push has an equal push back.",
+ d:"The first law (inertia) says an object stays at rest or moves steadily until a force acts on it. The second law says force equals mass times acceleration (F = m × a). The third law says every action has an equal and opposite reaction.",
+ x:"A rocket pushes hot gas downwards, and the gas pushes the rocket upwards.",t:['inertia','force','acceleration'],k:"Forces change motion.",
+ u:"چیزیں اپنی حالت اس وقت تک نہیں بدلتیں جب تک ان پر قوت نہ لگے۔ زیادہ قوت سے رفتار میں زیادہ تبدیلی آتی ہے، اور ہر عمل کا برابر اور الٹا ردِعمل ہوتا ہے۔",ku:"قوت حرکت کو بدلتی ہے۔",
+ q:"Which formula is Newton's second law?",o:['F = m × a','F = m + a','F = m ÷ a','F = a − m'],w:"Force equals mass times acceleration."},
+{id:'ohm',n:"Electric Current & Ohm's Law",s:'Physics',e:"Electric current is charge flowing through a wire. Voltage pushes it and resistance slows it down.",
+ d:"Current (I) is measured in amperes, voltage (V) in volts and resistance (R) in ohms. Ohm's law links them: V = I × R. A higher resistance means less current for the same voltage.",
+ x:"A 12 V battery across a 4 Ω resistor gives 12 ÷ 4 = 3 A.",t:['current','voltage','resistance'],k:"V = I × R.",
+ u:"برقی رو تار میں چارج کے بہاؤ کو کہتے ہیں۔ وولٹیج اسے دھکیلتا ہے اور مزاحمت اسے روکتی ہے۔ اوہم کا قانون ہے: V = I × R۔",ku:"وولٹیج برابر رو ضرب مزاحمت۔",
+ q:"A 12 V battery is connected to a 4 Ω resistor. What is the current?",o:['3 A','8 A','48 A','0.33 A'],w:"I = V ÷ R = 12 ÷ 4 = 3 A."},
+{id:'bonds',n:'Chemical Bonds',s:'Chemistry',e:"Atoms join together to become more stable. Some give electrons away, and some share them.",
+ d:"In an ionic bond, one atom transfers electrons to another, creating oppositely charged ions that attract. In a covalent bond, atoms share pairs of electrons. Table salt is ionic; water is covalent.",
+ x:"Sodium gives an electron to chlorine, making sodium chloride (table salt).",t:['ionic','covalent','electrons'],k:"Bonds form when atoms transfer or share electrons.",
+ u:"ایٹم مستحکم ہونے کے لیے آپس میں جُڑتے ہیں۔ آئنی بانڈ میں الیکٹران ایک ایٹم سے دوسرے کو منتقل ہوتے ہیں، اور کوولینٹ بانڈ میں ایٹم الیکٹران بانٹتے ہیں۔",ku:"بانڈ الیکٹران کی منتقلی یا شراکت سے بنتے ہیں۔",
+ q:"In a covalent bond, electrons are…",o:['shared between atoms','lost completely','created from nothing','stored in the nucleus'],w:"Covalent bonds are made of shared electron pairs."},
+{id:'ph',n:'Acids, Bases & pH',s:'Chemistry',e:"The pH scale tells us how acidic or basic a liquid is. Below 7 is acid, above 7 is base, and 7 is neutral.",
+ d:"The pH scale runs from 0 to 14. Acids release hydrogen ions and have a pH below 7. Bases have a pH above 7. Each step on the scale is a tenfold change in acidity.",
+ x:"Lemon juice is acidic (about pH 2), pure water is neutral (pH 7) and soap is basic.",t:['pH','acid','base'],k:"pH 7 is neutral; lower is more acidic.",
+ u:"پی ایچ پیمانہ بتاتا ہے کہ کوئی مائع کتنا تیزابی یا اساسی ہے۔ 7 سے کم تیزاب، 7 سے زیادہ اساس اور 7 غیر جانبدار ہوتا ہے۔",ku:"پی ایچ 7 غیر جانبدار ہے۔",
+ q:"A liquid has a pH of 3. It is…",o:['an acid','a base','neutral','impossible to tell'],w:"Anything below 7 is acidic."},
+{id:'photo',n:'Photosynthesis',s:'Biology',e:"Plants make their own food using sunlight, water and carbon dioxide, and they release oxygen.",
+ d:"Inside chloroplasts, chlorophyll captures light energy. The plant uses it to turn carbon dioxide and water into glucose and oxygen: 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂.",
+ x:"A leaf in sunlight builds sugar for the plant and releases oxygen that we breathe.",t:['chlorophyll','glucose','chloroplasts'],k:"Plants turn light into food and release oxygen.",
+ u:"پودے سورج کی روشنی، پانی اور کاربن ڈائی آکسائیڈ سے اپنی خوراک (گلوکوز) بناتے ہیں اور آکسیجن خارج کرتے ہیں۔",ku:"پودے روشنی سے خوراک بناتے ہیں۔",
+ q:"Which gas do plants release during photosynthesis?",o:['Oxygen','Carbon dioxide','Nitrogen','Hydrogen'],w:"Oxygen is the by-product of photosynthesis."},
+{id:'dna',n:'DNA: The Code of Life',s:'Biology',e:"DNA is a long molecule that stores the instructions for building a living thing.",
+ d:"DNA has a double-helix shape. It is made of four bases: A, T, G and C. A always pairs with T, and G always pairs with C. A gene is a section of DNA that holds instructions for one protein.",
+ x:"Your eye colour is partly decided by genes you inherited in your DNA.",t:['double helix','gene','bases'],k:"DNA stores instructions in the order of its bases.",
+ u:"ڈی این اے وہ لمبا مالیکیول ہے جس میں جاندار کی بناوٹ کی ہدایات محفوظ ہوتی ہیں۔ یہ دوہرے مرغولے کی شکل کا ہوتا ہے اور چار بیسز A، T، G اور C سے بنتا ہے۔",ku:"ڈی این اے ہدایات محفوظ رکھتا ہے۔",
+ q:"In DNA, base A pairs with…",o:['T','G','C','A'],w:"Adenine (A) always pairs with thymine (T)."},
+{id:'pyth',n:'Pythagoras Theorem',s:'Mathematics',e:"In a right-angled triangle, the square of the longest side equals the sum of the squares of the other two sides.",
+ d:"The longest side, opposite the right angle, is the hypotenuse (c). If the other sides are a and b, then a² + b² = c². We can use it to find any missing side.",
+ x:"Sides 3 and 4 give 9 + 16 = 25, so the hypotenuse is 5.",t:['hypotenuse','right angle','square'],k:"a² + b² = c².",
+ u:"قائمہ الزاویہ مثلث میں سب سے لمبی طرف (وتر) کا مربع باقی دو اطراف کے مربعوں کے مجموعے کے برابر ہوتا ہے: a² + b² = c²۔",ku:"a² + b² = c²۔",
+ q:"A right triangle has sides 3 and 4. What is the hypotenuse?",o:['5','7','6','12'],w:"3² + 4² = 25 and √25 = 5."},
+{id:'prob',n:'Probability',s:'Mathematics',e:"Probability tells us how likely something is. It is a number from 0 (impossible) to 1 (certain).",
+ d:"Probability = favourable outcomes ÷ total outcomes. For a fair die there are six equal outcomes, so the chance of any one number is 1/6. Probabilities of all outcomes add up to 1.",
+ x:"The chance of an even number on a die is 3 ÷ 6 = 1/2.",t:['outcome','favourable','event'],k:"Probability = favourable ÷ total.",
+ u:"امکان بتاتا ہے کہ کوئی واقعہ کتنا ممکن ہے۔ امکان = سازگار نتائج ÷ کل نتائج، اور یہ 0 سے 1 کے درمیان ہوتا ہے۔",ku:"امکان برابر سازگار تقسیم کل۔",
+ q:"What is the probability of rolling an even number on a fair die?",o:['1/2','1/3','1/6','2/3'],w:"Three of the six outcomes (2, 4, 6) are even."},
+{id:'binary',n:'Binary Numbers',s:'Computer Science',e:"Computers only use 0 and 1. Every number, letter and picture is stored using these two digits.",
+ d:"Binary is base 2. Each place value is a power of two: 1, 2, 4, 8… So binary 101 means 4 + 0 + 1 = 5. One binary digit is a bit; eight bits make a byte.",
+ x:"The letter 'A' is stored in a computer as the byte 01000001.",t:['bit','byte','base 2'],k:"Everything in a computer is bits.",
+ u:"کمپیوٹر صرف 0 اور 1 استعمال کرتے ہیں۔ اسے بائنری نظام کہتے ہیں۔ ہر مقام 2 کی ایک طاقت ظاہر کرتا ہے۔",ku:"کمپیوٹر میں سب کچھ بٹس ہے۔",
+ q:"What is binary 101 in decimal?",o:['5','3','6','101'],w:"4 + 0 + 1 = 5."},
+{id:'algo',n:'Algorithms',s:'Computer Science',e:"An algorithm is a list of clear steps that solves a problem, like a recipe.",
+ d:"A good algorithm has a clear input, finite steps and an output. Examples are searching a list and sorting numbers. Programmers compare algorithms by how fast they run and how much memory they use.",
+ x:"Looking up a word in a dictionary by opening to the middle and narrowing down is an algorithm (binary search).",t:['input','output','steps'],k:"An algorithm is a step-by-step plan.",
+ u:"الگورتھم کسی مسئلے کو حل کرنے کے واضح مرحلہ وار اقدامات ہوتے ہیں، جیسے کھانا پکانے کی ترکیب۔",ku:"الگورتھم مرحلہ وار منصوبہ ہے۔",
+ q:"Which best describes an algorithm?",o:['Step-by-step instructions to solve a problem','A type of computer screen','A programming mistake','A kind of internet cable'],w:"An algorithm is an ordered set of steps."}
+];
+const SUB={Physics:'⚛️',Chemistry:'🧪',Biology:'🧬',Mathematics:'📐','Computer Science':'💻'};
+const PAGES=[['home','Home','🏠'],['dashboard','Student Dashboard','📊'],['subjects','Explore Subjects','🧭'],['topics','Topic Explorer','🔍'],['room','Smart Learning Room','💡'],['listen','Listen & Learn','🎧'],['quiz','Quiz Arena','🎯'],['achievements','My Achievements','🏅'],['progress','Progress Center','📈'],['access','Accessibility Center','♿'],['profile','My Profile','👤'],['about','About SunoZara','ℹ️'],['help','Help & Support','❓']];
+
+/* ---------- 2. SAVED STATE (LocalStorage) ---------- */
+const DEF={name:'Student',grade:'',seen:[],done:[],scores:[],days:[],recent:[],cur:'newton',a:{fs:100,hc:0,dys:0,rm:0,easy:0}};
+let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('sz')||'{}'))}catch(e){S={...DEF}}
+const save=()=>{try{localStorage.setItem('sz',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),tp=id=>T.find(t=>t.id==id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+/* Records activity: adds today to the streak list and keeps the last 6 events */
+function log(msg){const d=today();if(!S.days.includes(d))S.days.push(d);S.recent.unshift(msg+' · '+d);S.recent=S.recent.slice(0,6);save()}
+/* Streak = number of consecutive days up to today (or yesterday) with activity */
+function streak(){let n=0,d=new Date();if(!S.days.includes(today()))d.setDate(d.getDate()-1);
+ while(S.days.includes(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n}
+const avg=()=>S.scores.length?Math.round(S.scores.reduce((a,s)=>a+s.sc/s.n,0)/S.scores.length*100):0;
+
+/* ---------- 3. ROUTER ---------- */
+let L='en',MODE='simple',Q='',F='All',Z=null,LS={rate:1,lang:'en'};
+function nav(){$('#side').innerHTML='<b class="logo">Suno<span>Zara</span></b>'+PAGES.map(p=>`<a class="nav" href="#${p[0]}" data-p="${p[0]}">${p[2]} ${p[1]}</a>`).join('')}
+function go(){stopSpeech();let r=location.hash.slice(1);if(!V[r])r='home';
+ $('#view').innerHTML=V[r]();document.querySelectorAll('.nav').forEach(a=>a.classList.toggle('on',a.dataset.p==r));
+ document.title=PAGES.find(p=>p[0]==r)[1]+' – SunoZara';$('#view').focus();scrollTo(0,0);
+ $('#side').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');if(r=='listen')initListen()}
+function toggleMenu(){const o=$('#side').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)}
+const goto=h=>{if(location.hash=='#'+h)go();else location.hash=h};
+/* Opens a topic in the Smart Learning Room */
+function open(id){S.cur=id;if(!S.seen.includes(id))S.seen.push(id);log('Explored '+tp(id).n);location.hash='room'}
+
+/* ---------- 4. PAGES ---------- */
+const card=t=>`<div class="card sc"><span class="tag">${SUB[t.s]} ${t.s}</span><h3>${t.n}</h3><p>${t.e.split('.')[0]}.</p><br><button class="btn" onclick="open('${t.id}')">Learn this</button></div>`;
+const V={
+home:()=>`<section class="hero"><p class="tag">Every Voice Deserves to Be Heard.</p><h1>Learn Beyond Limits.</h1>
+<p>SunoZara explains science, maths and computing in simple English and Urdu, reads every lesson aloud, and checks what you learned with a quick quiz.</p>
+<form class="search" onsubmit="event.preventDefault();Q=$('#hq').value;F='All';location.hash='topics'"><input id="hq" type="search" aria-label="Search topics" placeholder="Try “DNA”, “binary” or “pH”"><button class="btn">Search</button></form>
+<div class="row"><a class="btn" href="#room" onclick="S.cur=S.cur||'newton'">Start learning</a><a class="btn s" href="#listen">Try Listen &amp; Learn</a><a class="btn s" href="#quiz">Play Quiz Arena</a></div></section>
+<h2>Featured subjects</h2><div class="grid">${Object.keys(SUB).map(s=>`<div class="card sc" tabindex="0" onclick="F='${s}';Q='';location.hash='topics'" onkeydown="if(event.key=='Enter')this.click()"><div class="big">${SUB[s]}</div><h3>${s}</h3><p>${T.filter(t=>t.s==s).length} lessons</p></div>`).join('')}</div>
+<h2>How it works</h2><div class="grid">${[['1','Pick a topic','Search or browse five subjects.'],['2','Read simply','Switch between simple and detailed, English or Urdu.'],['3','Listen','Hear the lesson read aloud at your speed.'],['4','Check yourself','Take a quiz and earn badges.']].map(s=>`<div class="card"><h3>${s[0]}. ${s[1]}</h3><p>${s[2]}</p></div>`).join('')}</div>
+<h2>Why students use it</h2><div class="grid"><div class="card"><h3>Listen &amp; Learn</h3><p>Lessons can be heard, not only read.</p></div><div class="card"><h3>Bilingual</h3><p>Urdu and English side by side.</p></div><div class="card"><h3>Accessibility first</h3><p>Large text, high contrast, dyslexia-friendly mode.</p></div><div class="card"><h3>Private</h3><p>Progress stays on your device.</p></div></div>
+<p style="margin-top:30px">SunoZara is a student project with a small hand-written demo library of ${T.length} topics.</p>`,
+
+dashboard:()=>{const pct=Math.round(S.done.length/T.length*100),c=tp(S.cur);
+ return `<h1>Welcome back, ${esc(S.name)}</h1><p>Here is where you are today.</p><br>
+<div class="grid"><div class="card stat"><b>${S.seen.length}</b>topics explored</div><div class="card stat"><b>${S.done.length}/${T.length}</b>topics learned</div><div class="card stat"><b>${S.scores.length?avg()+'%':'–'}</b>average quiz score</div><div class="card stat"><b>${streak()}</b>day streak</div></div>
+<div class="grid" style="margin-top:16px"><div class="card"><h3>Continue learning</h3><p>${c.n}</p><br><button class="btn" onclick="open('${c.id}')">Resume lesson</button></div>
+<div class="card row"><div class="ring" style="background:conic-gradient(var(--c) ${pct}%,rgba(255,255,255,.12) 0)"><span>${pct}%</span></div><div><h3>Library progress</h3><p>Topics marked as learned.</p></div></div></div>
+<h2>Recent activity</h2><div class="card">${S.recent.length?S.recent.map(r=>`<p>• ${esc(r)}</p>`).join(''):'<p>No activity yet. Open a topic to begin.</p>'}</div>`},
+
+subjects:()=>`<h1>Explore Subjects</h1><p>Choose a subject to see its lessons.</p><br><div class="grid">${Object.keys(SUB).map(s=>`<div class="card sc"><div class="big">${SUB[s]}</div><h3>${s}</h3><p>${T.filter(t=>t.s==s).map(t=>t.n).join(', ')}</p><p>${S.done.filter(d=>tp(d).s==s).length}/${T.filter(t=>t.s==s).length} learned</p><br><div class="row"><button class="btn" onclick="F='${s}';Q='';location.hash='topics'">View topics</button><button class="btn s" onclick="quizStart('${s}');location.hash='quiz'">Quiz me</button></div></div>`).join('')}</div>`,
+
+topics:()=>`<h1>Topic Explorer</h1><form class="search" onsubmit="event.preventDefault()"><input id="tq" type="search" aria-label="Search topics" placeholder="Search topics…" value="${esc(Q)}" oninput="Q=this.value;list()"></form>
+<div class="row" id="chips">${['All',...Object.keys(SUB)].map(s=>`<button class="chip ${F==s?'on':''}" onclick="F='${s}';go()">${s}</button>`).join('')}</div><br><div id="list" class="grid" aria-live="polite"></div>`,
+
+room:()=>{const t=tp(S.cur),ur=L=='ur',body=ur?t.u:MODE=='simple'?t.e:t.d,h=s=>t.t.reduce((a,w)=>a.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>'),s);
+ return `<p class="tag">${SUB[t.s]} ${t.s}</p><h1>${t.n}</h1>
+<div class="note">Demo knowledge base: this lesson was written by hand. It is not generated by AI.</div>
+<div class="row"><button class="chip ${L=='en'?'on':''}" onclick="L='en';go()">English</button><button class="chip ${ur?'on':''}" onclick="L='ur';go()">اردو</button>
+${ur?'':`<button class="chip ${MODE=='simple'?'on':''}" onclick="MODE='simple';go()">Beginner</button><button class="chip ${MODE=='detail'?'on':''}" onclick="MODE='detail';go()">Detailed</button>`}</div><br>
+<div class="card"><p class="txt-body ${ur?'ur':''}" style="color:var(--tx);font-size:1.15rem">${ur?body:h(body)}</p>
+${ur?'<p>The detailed explanation is available in English.</p>':`<h2>Example</h2><p>${t.x}</p>`}
+<h2>${ur?'اہم نکتہ':'Key takeaway'}</h2><p class="${ur?'ur':''}" style="color:var(--tx)"><b>${ur?t.ku:t.k}</b></p></div><br>
+<div class="row"><button class="btn" onclick="LS.lang=L;goto('listen')">🎧 Listen</button><button class="btn" onclick="learned('${t.id}')">${S.done.includes(t.id)?'✓ Learned':'Mark as learned'}</button><button class="btn s" onclick="quizStart('${t.s}');location.hash='quiz'">Take a ${t.s} quiz</button><button class="btn s" onclick="focusMode(1)">Focus mode</button></div>
+<h2>Switch topic</h2><select aria-label="Choose topic" onchange="S.cur=this.value;go()">${T.map(x=>`<option value="${x.id}" ${x.id==S.cur?'selected':''}>${x.n}</option>`).join('')}</select>`},
+
+listen:()=>`<h1>Listen &amp; Learn</h1><p>Your browser reads the lesson aloud using its built-in voice.</p><br>
+<div class="card player"><h2 style="margin:0" id="ltitle"></h2><div class="wave" id="wave" aria-hidden="true">${'<i></i>'.repeat(28)}</div><div class="status" id="status" role="status">Ready</div><br>
+<div class="row" style="justify-content:center"><button class="btn" id="play" onclick="speak()">▶ Play</button><button class="btn s" onclick="pauseSpeech()" id="pz">⏸ Pause</button><button class="btn s" onclick="stopSpeech()">⏹ Stop</button></div><br>
+<div class="row" style="justify-content:center"><select id="ltopic" aria-label="Topic" onchange="S.cur=this.value;initListen()">${T.map(x=>`<option value="${x.id}" ${x.id==S.cur?'selected':''}>${x.n}</option>`).join('')}</select>
+<select id="llang" aria-label="Language" onchange="LS.lang=this.value;initListen()"><option value="en" ${LS.lang=='en'?'selected':''}>English</option><option value="ur" ${LS.lang=='ur'?'selected':''}>اردو (Urdu)</option></select>
+<label>Speed <select id="lrate" onchange="LS.rate=+this.value"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.3">1.3×</option><option value="1.6">1.6×</option></select></label></div>
+<div class="card txt" id="ltext"></div></div><div class="note" id="lnote" hidden></div>`,
+
+quiz:()=>{if(!Z)return `<h1>Quiz Arena</h1><p>Up to five questions. Pick a subject to begin.</p><br><div class="grid">${['All',...Object.keys(SUB)].map(s=>`<button class="card sc" style="color:inherit;font:inherit;text-align:left" onclick="quizStart('${s}');go()"><div class="big">${SUB[s]||'🎲'}</div><h3>${s=='All'?'Mixed':s}</h3></button>`).join('')}</div>`;
+ return `<h1>Quiz Arena</h1><div class="arena" id="arena"></div>`},
+
+achievements:()=>{const best=Math.max(0,...S.scores.map(s=>s.sc/s.n));
+ const B=[['👣','First Step','Explore 1 topic',S.seen.length>=1],['🧭','Explorer','Explore 5 topics',S.seen.length>=5],['🎓','Scholar','Learn all topics',S.done.length==T.length],['🎯','Quiz Starter','Finish a quiz',S.scores.length>=1],['🧠','Sharp Mind','Score 80% or more',best>=.8],['🔥','3-Day Streak','Learn 3 days in a row',streak()>=3]];
+ return `<h1>My Achievements</h1><p>${B.filter(b=>b[3]).length} of ${B.length} unlocked.</p><br><div class="grid">${B.map(b=>`<div class="card badge ${b[3]?'':'lock'}"><div class="big">${b[0]}</div><h3>${b[1]}</h3><p>${b[2]}</p><p>${b[3]?'Unlocked':'Locked'}</p></div>`).join('')}</div>`},
+
+progress:()=>`<h1>Progress Center</h1><div class="grid">${Object.keys(SUB).map(s=>{const n=T.filter(t=>t.s==s).length,d=S.done.filter(i=>tp(i).s==s).length,sc=S.scores.filter(x=>x.sub==s);return `<div class="card"><h3>${SUB[s]} ${s}</h3><p>${d}/${n} learned${sc.length?' · best quiz '+Math.round(Math.max(...sc.map(x=>x.sc/x.n))*100)+'%':''}</p><div class="bar" role="progressbar" aria-valuenow="${d}" aria-valuemax="${n}"><i style="width:${d/n*100}%"></i></div></div>`}).join('')}</div>
+<h2>Quiz history</h2><div class="card">${S.scores.length?S.scores.slice(-8).reverse().map(x=>`<p>• ${x.sub} – ${x.sc}/${x.n} (${x.d})</p>`).join(''):'<p>No quizzes yet. Try the Quiz Arena.</p>'}</div><br>
+<button class="btn s" onclick="if(this.dataset.s){try{localStorage.removeItem('sz')}catch(e){}location.reload()}else{this.dataset.s=1;this.textContent='Tap again to confirm reset'}">Reset all progress</button>`,
+
+access:()=>`<h1>Accessibility Center</h1><p>Settings are saved on this device.</p><br><div class="grid">
+<div class="card"><h3>Text size: ${S.a.fs}%</h3><br><div class="row"><button class="btn s" onclick="fs(-10)">A−</button><button class="btn s" onclick="fs(10)">A+</button><button class="btn s" onclick="S.a.fs=100;apply();go()">Reset</button></div></div>
+${[['hc','High contrast','Black and white with bright accents.'],['dys','Dyslexia-friendly','Wider letter and word spacing, clearer font.'],['rm','Reduce animation','Stops all movement.'],['easy','Easy reading layout','Taller lines, shorter line length.']].map(o=>`<div class="card"><h3>${o[1]}</h3><p>${o[2]}</p><br><button class="btn ${S.a[o[0]]?'on':'s'}" aria-pressed="${!!S.a[o[0]]}" onclick="S.a.${o[0]}^=1;apply();go()">${S.a[o[0]]?'On':'Off'}</button></div>`).join('')}
+<div class="card"><h3>Focus mode</h3><p>Hides the menu for distraction-free reading.</p><br><button class="btn s" onclick="goto('room');focusMode(1)">Open in focus mode</button></div></div>`,
+
+profile:()=>`<h1>My Profile</h1><div class="grid"><form class="card" onsubmit="event.preventDefault();S.name=$('#pn').value.trim()||'Student';S.grade=$('#pg').value;save();this.querySelector('.msg').textContent='Profile saved ✓';">
+<label for="pn">Your name</label><br><input id="pn" value="${esc(S.name)}" maxlength="30"><br><br><label for="pg">Class or grade</label><br><input id="pg" value="${esc(S.grade)}" maxlength="30"><br><br><button class="btn">Save profile</button><p class="msg" role="status"></p></form>
+<div class="card"><h3>Learning Passport</h3><p>A stamp for every topic you open.</p><br><div class="row">${S.seen.length?S.seen.map(i=>`<span class="chip" title="${tp(i).n}">${SUB[tp(i).s]} ${tp(i).n}${S.done.includes(i)?' ✓':''}</span>`).join(''):'<p>No stamps yet. Explore a topic.</p>'}</div></div></div>`,
+
+about:()=>`<h1>About SunoZara</h1><div class="grid"><div class="card"><h3>The problem</h3><p>Many students struggle to follow textbook explanations, especially when they read slowly, have dyslexia or low vision, or learn better in Urdu.</p></div><div class="card"><h3>Our solution</h3><p>Short explanations in two languages, spoken aloud, with accessibility tools and instant quizzes.</p></div><div class="card"><h3>Built with</h3><p>HTML5, CSS3 and vanilla JavaScript. LocalStorage for progress and the browser's Web Speech API for voice. No backend, no frameworks, no paid services.</p></div></div>
+<div class="note"><b>Honest limits.</b> SunoZara does not use AI. All ${T.length} lessons and quiz questions are written by hand as a demo knowledge base. Urdu voices depend on your device.</div>`,
+
+help:()=>`<h1>Help &amp; Support</h1>${[['How do I hear a lesson?','Open Listen &amp; Learn, choose a topic and press Play. You can change speed and language.'],['There is no Urdu voice.','Urdu speech needs an Urdu voice installed on your device. Reading the text still works. Chrome and Edge on Android or Windows usually offer more voices.'],['Where is my progress saved?','Only in this browser on this device. Clearing browser data will erase it.'],['Is the content AI-generated?','No. It is a small hand-written demo library.'],['How do I make text bigger?','Use the Accessibility Center.']].map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}<br><a class="btn" href="#access">Open Accessibility Center</a>`
+};
+
+/* ---------- 5. FEATURE FUNCTIONS ---------- */
+/* Re-draws only the topic list while typing in the search box */
+function list(){const q=Q.trim().toLowerCase(),r=T.filter(t=>(F=='All'||t.s==F)&&(!q||(t.n+t.s+t.e).toLowerCase().includes(q)));
+ $('#list').innerHTML=r.length?r.map(card).join(''):`<div class="card"><h3>No topics found</h3><p>Try another word or choose “All”.</p></div>`}
+function learned(id){if(!S.done.includes(id)){S.done.push(id);log('Learned '+tp(id).n)}save();go()}
+function focusMode(on){document.body.classList.toggle('focus',!!on)}
+
+/* Accessibility settings are applied as classes on <html> */
+function apply(){const h=document.documentElement;h.style.fontSize=S.a.fs+'%';['hc','dys','rm','easy'].forEach(k=>h.classList.toggle(k,!!S.a[k]));save()}
+function fs(d){S.a.fs=Math.min(150,Math.max(80,S.a.fs+d));apply();go()}
+
+/* Listen & Learn – Web Speech API */
+const SS=window.speechSynthesis;
+const speechText=()=>{const t=tp(S.cur);return LS.lang=='ur'?t.u+' '+t.ku:t.n+'. '+t.e+' '+t.d+' Key takeaway: '+t.k}
+function initListen(){const t=tp(S.cur);$('#ltitle').textContent=t.n;const u=LS.lang=='ur';$('#ltext').className='card txt '+(u?'ur':'');$('#ltext').textContent=speechText();
+ if(!SS){$('#status').textContent='Speech is not supported in this browser. You can still read the text below.';$('#play').disabled=true;$('#pz').disabled=true}}
+function setStatus(m,on){const s=$('#status');if(s)s.textContent=m;const w=$('#wave');if(w)w.classList.toggle('on',!!on)}
+function speak(){if(!SS)return;SS.cancel();const u=new SpeechSynthesisUtterance(speechText()),code=LS.lang=='ur'?'ur-PK':'en-US',v=SS.getVoices().find(x=>x.lang.toLowerCase().startsWith(code.slice(0,2)));
+ u.lang=code;u.rate=LS.rate;if(v)u.voice=v;const n=$('#lnote');n.hidden=!(LS.lang=='ur'&&!v);n.textContent='No Urdu voice was found on this device, so the voice may sound wrong. Read the text below instead, or install an Urdu voice.';
+ u.onstart=()=>setStatus('Speaking…',1);u.onend=()=>setStatus('Finished',0);u.onerror=()=>setStatus('Could not play audio',0);SS.speak(u)}
+function pauseSpeech(){if(!SS)return;if(SS.paused){SS.resume();setStatus('Speaking…',1);$('#pz').textContent='⏸ Pause'}else if(SS.speaking){SS.pause();setStatus('Paused',0);$('#pz').textContent='▶ Resume'}}
+function stopSpeech(){if(SS){SS.cancel();setStatus('Stopped',0)}}
+
+/* Quiz Arena: Z holds the current quiz (questions, position, score, chosen answer) */
+function quizStart(sub){Z={sub,i:0,sc:0,a:null,p:shuf(T.filter(t=>sub=='All'||t.s==sub)).slice(0,5).map(t=>({q:t.q,c:t.o[0],o:shuf(t.o),w:t.w}))}}
+function drawQ(){const a=$('#arena');if(!a||!Z)return;
+ if(Z.i>=Z.p.length){if(!Z.saved){S.scores.push({sub:Z.sub,sc:Z.sc,n:Z.p.length,d:today()});log('Quiz '+Z.sc+'/'+Z.p.length+' in '+Z.sub);Z.saved=1}
+  const pc=Z.sc/Z.p.length;a.innerHTML=`<h2>Your score: ${Z.sc}/${Z.p.length}</h2><p>${pc>=.8?'Excellent work!':pc>=.5?'Good effort. Review the lessons and try again.':'Keep going. Re-read the lessons, then retry.'}</p><br><div class="row"><button class="btn" onclick="quizStart('${Z.sub}');drawQ()">Retry quiz</button><button class="btn s" onclick="Z=null;go()">Choose another subject</button><a class="btn s" href="#progress">See progress</a></div>`;return}
+ const q=Z.p[Z.i];a.innerHTML=`<p class="tag">Question ${Z.i+1} of ${Z.p.length} · ${Z.sub}</p><div class="bar"><i style="width:${Z.i/Z.p.length*100}%"></i></div><h2>${q.q}</h2>
+ <div class="opts">${q.o.map((o,k)=>`<button class="opt ${Z.a!==null?(o==q.c?'good':k==Z.a?'bad':''):''}" ${Z.a!==null?'disabled':''} onclick="pick(${k})"><b>${'ABCD'[k]}</b>${o}</button>`).join('')}</div>
+ <div aria-live="polite">${Z.a!==null?`<p style="color:var(--tx)"><b>${q.o[Z.a]==q.c?'Correct!':'Not quite.'}</b> ${q.w}</p><br><button class="btn" onclick="Z.i++;Z.a=null;drawQ()">${Z.i+1==Z.p.length?'See results':'Next question'}</button>`:''}</div>`}
+function pick(k){if(Z.a!==null)return;Z.a=k;if(Z.p[Z.i].o[k]==Z.p[Z.i].c)Z.sc++;drawQ()}
+
+/* ---------- 6. START ---------- */
+const _go=go;go=function(){_go();if(location.hash=='#topics')list();if(location.hash=='#quiz')drawQ()};
+addEventListener('hashchange',go);addEventListener('keydown',e=>{if(e.key=='Escape'){focusMode(0);$('#side').classList.remove('open')}});
+nav();apply();go();
+</script>
+</body>
+</html>
